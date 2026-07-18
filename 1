@@ -1,0 +1,198 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Parent = playerGui
+gui.ResetOnSpawn = false
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0, 602, 0, 356)
+frame.Position = UDim2.new(0.5, -85, 0.5, -105)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame)
+
+-- Spin Button
+local button = Instance.new("TextButton")
+button.Parent = frame
+button.Size = UDim2.new(0, 150, 0, 35)
+button.Position = UDim2.new(0.253, 0, 0.045, 0)
+button.Text = "Auto Collect"
+button.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+button.TextColor3 = Color3.fromRGB(255,255,255)
+button.Font = Enum.Font.Jura
+button.TextSize = 21
+
+-- Speed Button
+local btn = Instance.new("TextButton")
+btn.Parent = frame
+btn.Size = UDim2.new(0, 150, 0, 35)
+btn.Position = UDim2.new(0.253, 0, 0.2, 0)
+btn.Text = "Auto Farm"
+btn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+btn.TextColor3 = Color3.fromRGB(255,255,255)
+btn.Font = Enum.Font.Jura
+btn.TextSize = 21
+
+local t = Instance.new("TextButton")
+t.Parent = frame
+t.Size = UDim2.new(0, 150, 0, 35)
+t.Position = UDim2.new(0.7, 0, 0.045, 0)
+t.Text = "Auto Sell"
+t.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+t.TextColor3 = Color3.fromRGB(255,255,255)
+t.Font = Enum.Font.Jura
+t.TextSize = 21
+
+local v = Instance.new("TextButton")
+v.Parent = frame
+v.Size = UDim2.new(0, 150, 0, 35)
+v.Position = UDim2.new(0.7, 0, 0.2, 0)
+v.Text = "Farm Meowl"
+v.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+v.TextColor3 = Color3.fromRGB(255,255,255)
+v.Font = Enum.Font.Jura
+v.TextSize = 21
+
+local d = Instance.new("TextButton")
+d.Parent = frame
+d.Size = UDim2.new(0, 150, 0, 35)
+d.Position = UDim2.new(0.478, 0, 0.35, 0)
+d.Text = "Fps Boost"
+d.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+d.TextColor3 = Color3.fromRGB(255,255,255)
+d.Font = Enum.Font.Jura
+d.TextSize = 21
+
+-- Title
+local txt = Instance.new("TextLabel")
+txt.Parent = frame
+txt.Size = UDim2.new(0,123,0,44)
+txt.Position = UDim2.new(0,0,0,0)
+txt.Text = "NeverShower"
+txt.BackgroundColor3 = Color3.fromRGB(0,0,0)
+txt.TextColor3 = Color3.fromRGB(255,255,255)
+txt.Font = Enum.Font.Jura
+txt.TextSize = 21
+Instance.new("UICorner", txt)
+
+-- SpinBot
+local spinning = false
+local spinConnection
+
+button.MouseButton1Click:Connect(function()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local hrp = character:WaitForChild("HumanoidRootPart")
+
+	spinning = not spinning
+
+	if spinning then
+		spinConnection = RunService.RenderStepped:Connect(function(dt)
+			hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(123123123123123123123123) * dt, 0)
+		end)
+	else
+		if spinConnection then
+			spinConnection:Disconnect()
+			spinConnection = nil
+		end
+	end
+end)
+
+-- SpeedBot
+local SPEED = 82
+local DEFAULT_SPEED = 16
+local speedEnabled = false
+
+local function getHumanoid()
+	local character = player.Character or player.CharacterAdded:Wait()
+	return character:WaitForChild("Humanoid")
+end
+
+btn.MouseButton1Click:Connect(function()
+	speedEnabled = not speedEnabled
+
+	local humanoid = getHumanoid()
+	humanoid.WalkSpeed = speedEnabled and SPEED or DEFAULT_SPEED
+end)
+
+player.CharacterAdded:Connect(function(character)
+	local humanoid = character:WaitForChild("Humanoid")
+	humanoid.WalkSpeed = speedEnabled and SPEED or DEFAULT_SPEED
+end)
+
+-- ESP
+local espEnabled = false
+local highlights = {}
+
+local function addESP(character)
+	if character == player.Character then
+		return
+	end
+
+	if highlights[character] then
+		return
+	end
+
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "ESP"
+	highlight.FillColor = Color3.fromRGB(255, 0, 0)
+	highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+	highlight.FillTransparency = 0.5
+	highlight.OutlineTransparency = 0
+	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	highlight.Adornee = character
+	highlight.Parent = character
+
+	highlights[character] = highlight
+end
+
+local function removeESP()
+	for character, highlight in pairs(highlights) do
+		if highlight then
+			highlight:Destroy()
+		end
+	end
+	highlights = {}
+end
+
+local function enableESP()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player and plr.Character then
+			addESP(plr.Character)
+		end
+
+		plr.CharacterAdded:Connect(function(character)
+			if espEnabled then
+				task.wait(0.2)
+				addESP(character)
+			end
+		end)
+	end
+end
+
+Players.PlayerAdded:Connect(function(plr)
+	plr.CharacterAdded:Connect(function(character)
+		if espEnabled then
+			task.wait(0.2)
+			addESP(character)
+		end
+	end)
+end)
+
+t.MouseButton1Click:Connect(function()
+	espEnabled = not espEnabled
+
+	if espEnabled then
+		enableESP()
+	else
+		removeESP()
+	end
+end)
